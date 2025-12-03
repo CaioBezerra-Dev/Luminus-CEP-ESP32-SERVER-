@@ -2,8 +2,6 @@
 
 Aplicação completa de Controle Estatístico de Processo para luminosidade: o ESP32 lê um sensor LDR, envia dados para um backend Flask, que armazena em SQLite e expõe um dashboard web com gráficos (Chart.js e Matplotlib) e indicadores como média, desvio-padrão, Cp/Cpk e tendência.
 
-![Dashboard](docs/screenshot.png "Exemplo do dashboard") <!-- opcional: remova a linha se não houver imagem -->
-
 ## ✨ Destaques
 
 - Monitoramento contínuo a cada 5 s com timestamps sincronizados via NTP.
@@ -162,12 +160,6 @@ Use `sqlite3` ou um viewer para inspecionar/exportar os dados.
 - Exportação CSV/Excel direto do dashboard.
 - Alertas (e-mail/Telegram) quando valores ultrapassarem limites.
 - Deploy em Raspberry Pi com serviço systemd.
-
-## 📄 Licença
-
-Defina aqui a licença do projeto (MIT, GPL, etc.). Se ainda não escolheu, adicione um arquivo `LICENSE`.
-
----
 
 Sinta-se à vontade para abrir issues ou enviar PRs com melhorias. Bons experimentos com CEP! 🚀
 
