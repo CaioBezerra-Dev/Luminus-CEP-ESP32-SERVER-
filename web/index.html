@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEP - Controle Estatístico de Processos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>CEP – Controle Estatístico de Processos (Monitoramento de Luminosidade)</h1>
+
+        <!-- Estatísticas Básicas -->
+        <div class="stats-section">
+            <h2>Estatísticas Básicas</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Média (LC)</div>
+                    <div class="stat-value" id="media">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Desvio-padrão (σ)</div>
+                    <div class="stat-value" id="sigma">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Limite Superior (LCS = LC + 3σ)</div>
+                    <div class="stat-value" id="limite-sup">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Limite Inferior (LCI = LC - 3σ)</div>
+                    <div class="stat-value" id="limite-inf">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indicadores de Capacidade -->
+        <div class="stats-section">
+            <h2>Indicadores de Capacidade</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Cp</div>
+                    <div class="stat-value" id="cp">-</div>
+                    <div class="stat-note">Especificar limites no backend</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Cpk</div>
+                    <div class="stat-value" id="cpk">-</div>
+                    <div class="stat-note">Especificar limites no backend</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tendência -->
+        <div class="stats-section">
+            <h2>Tendência (Regressão Linear)</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Direção</div>
+                    <div class="stat-value" id="tendencia">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Inclinação (slope)</div>
+                    <div class="stat-value" id="slope">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico Dinâmico Chart.js -->
+        <div class="chart-container">
+            <h2>Gráfico de Controle Dinâmico (Chart.js)</h2>
+            <canvas id="cepChart"></canvas>
+        </div>
+
+        <!-- Gráfico PNG do Backend -->
+        <div class="chart-container">
+            <h2>Gráfico de Controle Gerado no Backend (PNG)</h2>
+            <img id="backendChart" src="/plot/control_chart.png" alt="Gráfico de Controle" />
+        </div>
+
+        <div class="controls">
+            <button id="refresh">Atualizar Dados</button>
+            <label>
+                <input type="checkbox" id="autoRefresh" checked>
+                Atualização Automática (5s)
+            </label>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

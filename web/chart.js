@@ -1,0 +1,128 @@
+function renderCEPChart(ctx, labels, values, LC, LCS, LCI, mediaMovel = []) {
+    if (values.length === 0) {
+        return new Chart(ctx, {
+            type: 'line',
+            data: { labels: [], datasets: [] },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: "top" },
+                    tooltip: { enabled: true }
+                }
+            }
+        });
+    }
+
+    const datasets = [
+        {
+            label: "Medições",
+            data: values,
+            borderWidth: 2,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            borderColor: "rgb(54, 162, 235)",
+            backgroundColor: "rgba(54, 162, 235, 0.1)",
+            fill: false
+        }
+    ];
+
+    // Adicionar média móvel se disponível
+    if (mediaMovel && mediaMovel.length === values.length) {
+        datasets.push({
+            label: "Média Móvel",
+            data: mediaMovel,
+            borderWidth: 2,
+            pointRadius: 2,
+            borderColor: "rgb(255, 159, 64)",
+            backgroundColor: "rgba(255, 159, 64, 0.1)",
+            borderDash: [5, 5],
+            fill: false
+        });
+    }
+
+    // Adicionar limites de controle
+    datasets.push(
+        {
+            label: "LCS (Limite Superior = LC + 3σ)",
+            data: Array(values.length).fill(LCS),
+            borderColor: "rgb(255, 99, 132)",
+            borderWidth: 2,
+            borderDash: [10, 5],
+            pointRadius: 0,
+            fill: false
+        },
+        {
+            label: "LC (Média)",
+            data: Array(values.length).fill(LC),
+            borderColor: "rgb(75, 192, 192)",
+            borderWidth: 2,
+            borderDash: [5, 5],
+            pointRadius: 0,
+            fill: false
+        },
+        {
+            label: "LCI (Limite Inferior = LC - 3σ)",
+            data: Array(values.length).fill(LCI),
+            borderColor: "rgb(255, 99, 132)",
+            borderWidth: 2,
+            borderDash: [10, 5],
+            pointRadius: 0,
+            fill: false
+        }
+    );
+
+    return new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: { 
+                    position: "top",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15
+                    }
+                },
+                tooltip: { 
+                    enabled: true,
+                    mode: 'index',
+                    intersect: false
+                },
+                title: {
+                    display: true,
+                    text: 'Gráfico de Controle CEP - Monitoramento de Luminosidade'
+                }
+            },
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Tempo'
+                    },
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 45
+                    }
+                },
+                y: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Valor Medido'
+                    },
+                    beginAtZero: false
+                }
+            }
+        }
+    });
+}
