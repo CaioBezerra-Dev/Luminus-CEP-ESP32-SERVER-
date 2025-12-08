@@ -10,7 +10,7 @@ Aplicação completa de Controle Estatístico de Processo para luminosidade: o E
 - Dois gráficos complementares:
   - **Chart.js** interativo com atualização automática.
   - **PNG** gerado pelo servidor para relatórios e auditoria.
-- Scripts de túnel (ngrok/cloudflared) para expor o sistema fora da LAN.
+- ngrok/cloudflaredpara expor o sistema fora da LAN.
 
 ## 🧱 Arquitetura
 
@@ -31,7 +31,7 @@ ESP32 (sensor LDR) → POST /add_data → Flask + SQLite → APIs → Frontend (
 - **Software**:
   - Python 3.10+ com `pip`
   - Arduino IDE com suporte ao ESP32
-  - (Opcional) ngrok ou cloudflared instalados
+  - ngrok 
 
 ## ⚙️ Como executar
 
@@ -65,17 +65,6 @@ http://localhost:5000
 ```
 
 Ative/desative a atualização automática no próprio dashboard ou force manualmente com o botão “Atualizar Dados”.
-
-### 4. Exposição via túnel (opcional)
-
-```
-cd tunnel
-start_ngrok.bat        # ou start_cloudflare.bat
-```
-
-Use a URL pública retornada para:
-- Acessar o dashboard fora da LAN;
-- Configurar `serverURL` do ESP32 quando ele não estiver na mesma rede.
 
 ## 📡 Endpoints
 
@@ -153,13 +142,6 @@ Use `sqlite3` ou um viewer para inspecionar/exportar os dados.
 - **Frontend**: abrir console do navegador (F12) e verificar erros de rede/CORS.
 - **Validações**: enviar POST sem `valor` ou com tipos inválidos para confirmar erros 400.
 - **PNG**: acessar `/plot/control_chart.png` diretamente e validar o gráfico.
-
-## 🧭 Roadmap / Ideias futuras
-
-- Persistir configurações de limites de especificação via interface.
-- Exportação CSV/Excel direto do dashboard.
-- Alertas (e-mail/Telegram) quando valores ultrapassarem limites.
-- Deploy em Raspberry Pi com serviço systemd.
 
 Sinta-se à vontade para abrir issues ou enviar PRs com melhorias. Bons experimentos com CEP! 🚀
 
