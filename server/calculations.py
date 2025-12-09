@@ -31,7 +31,7 @@ def calcular_media_movel(df, window=5):
 
 # Cp e Cpk
 def calcular_cp_cpk(df, spec_lower=None, spec_upper=None):
-    if df.empty or spec_lower is None or spec_upper is None:
+    if df.empty:
         return {"Cp": None, "Cpk": None}
 
     valores = df["valor"].astype(float).to_numpy()
@@ -40,6 +40,12 @@ def calcular_cp_cpk(df, spec_lower=None, spec_upper=None):
 
     if sigma == 0:
         return {"Cp": None, "Cpk": None}
+
+    # Se não houver limites de especificação fornecidos, usar os limites de controle
+    if spec_lower is None or spec_upper is None:
+        # Usar limites de controle (±3σ) como limites de especificação
+        spec_lower = media - 3 * sigma
+        spec_upper = media + 3 * sigma
 
     Cp = (spec_upper - spec_lower) / (6 * sigma)
     Cpk = min(
