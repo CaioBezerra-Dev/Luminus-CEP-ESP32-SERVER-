@@ -10,6 +10,13 @@
     <div class="container">
         <h1>CEP – Controle Estatístico de Processos (Monitoramento de Luminosidade)</h1>
 
+        <!-- Painel de Alertas -->
+        <div class="alert-panel" id="alert-panel">
+            <div class="alert-card critical" id="alert-critical">Nenhum alerta crítico.</div>
+            <div class="alert-card warning" id="alert-warning">Sem avisos de zona amarela.</div>
+            <div class="alert-card info" id="alert-info">Processo em monitoramento.</div>
+        </div>
+
         <!-- Estatísticas Básicas -->
         <div class="stats-section">
             <h2>Estatísticas Básicas</h2>
@@ -40,12 +47,46 @@
                 <div class="stat-card">
                     <div class="stat-label">Cp</div>
                     <div class="stat-value" id="cp">-</div>
-                    <div class="stat-note">Calculado automaticamente usando limites de controle</div>
+                    <div class="stat-note">Requer LSL/USL e processo estável</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Cpk</div>
                     <div class="stat-value" id="cpk">-</div>
-                    <div class="stat-note">Calculado automaticamente usando limites de controle</div>
+                    <div class="stat-note">Requer LSL/USL e processo estável</div>
+                </div>
+            </div>
+            <p class="helper-text">
+                Cp/Cpk medem a capacidade: valores maiores indicam processo mais capaz. Só são exibidos se o processo estiver estável e houver LSL/USL definidos.
+            </p>
+        </div>
+
+        <!-- Probabilidades -->
+        <div class="stats-section">
+            <h2>Probabilidades (assumindo distribuição normal)</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">P(X &gt; LCS)</div>
+                    <div class="stat-value" id="p-acima-lcs">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">P(X &lt; LCI)</div>
+                    <div class="stat-value" id="p-abaixo-lci">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">P(|X − μ| &gt; 2σ)</div>
+                    <div class="stat-value" id="p-fora-2sigma">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">P(|X − μ| &gt; 3σ)</div>
+                    <div class="stat-value" id="p-fora-3sigma">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">P(tendência subindo)</div>
+                    <div class="stat-value" id="p-tend-subindo">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">P(tendência descendo)</div>
+                    <div class="stat-value" id="p-tend-descendo">-</div>
                 </div>
             </div>
         </div>
@@ -79,11 +120,26 @@
 
         <div class="controls">
             <button id="refresh">Atualizar Dados</button>
+            <button id="toggleCalc">Desativar Cálculos</button>
+            <button id="resetData" class="danger">Resetar Dados</button>
             <label>
                 <input type="checkbox" id="autoRefresh" checked>
                 Atualização Automática (5s)
             </label>
         </div>
+
+        <!-- Histórico de eventos -->
+        <div class="stats-section">
+            <h2>Histórico de Eventos</h2>
+            <ul id="eventLog" class="event-log"></ul>
+            <p class="helper-text">
+                Eventos mostram entradas na zona amarela, saídas de controle e retornos à normalidade.
+            </p>
+        </div>
+
+        <p class="helper-text">
+            Cores dos pontos: vermelho (fora do controle), amarelo (zona de alerta entre 2σ e 3σ), azul (normal). Tendência: ↗ subindo, ↘ descendo, → estável.
+        </p>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>

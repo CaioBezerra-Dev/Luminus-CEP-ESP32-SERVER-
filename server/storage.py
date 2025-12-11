@@ -62,3 +62,13 @@ def filtrar_por_periodo(df, start, end):
     if end is not None:
         df = df[df["timestamp"] <= end]
     return df
+
+
+def resetar_leituras():
+    """Remove todas as leituras, reiniciando a base de dados."""
+    conn = _get_connection()
+    try:
+        conn.execute("DELETE FROM leituras")
+        conn.commit()
+    finally:
+        conn.close()

@@ -1,4 +1,4 @@
-function renderCEPChart(ctx, labels, values, LC, LCS, LCI, mediaMovel = []) {
+function renderCEPChart(ctx, labels, values, LC, LCS, LCI, mediaMovel = [], outliersInfo = {}) {
     if (values.length === 0) {
         return new Chart(ctx, {
             type: 'line',
@@ -13,13 +13,29 @@ function renderCEPChart(ctx, labels, values, LC, LCS, LCI, mediaMovel = []) {
         });
     }
 
+    const redSet = new Set(outliersInfo.fora_limite_indices || []);
+    const yellowSet = new Set(outliersInfo.zona_amarela_indices || []);
+
+    const pointColors = values.map((_, idx) => {
+        if (redSet.has(idx)) return "rgb(220, 53, 69)"; // vermelho
+        if (yellowSet.has(idx)) return "rgb(241, 196, 15)"; // amarelo
+        return "rgb(54, 162, 235)";
+    });
+
+    const pointRadius = values.map((_, idx) => {
+        if (redSet.has(idx)) return 6;
+        if (yellowSet.has(idx)) return 5;
+        return 3;
+    });
+
     const datasets = [
         {
             label: "Medições",
             data: values,
             borderWidth: 2,
-            pointRadius: 3,
-            pointHoverRadius: 5,
+            pointRadius,
+            pointHoverRadius: 6,
+            pointBackgroundColor: pointColors,
             borderColor: "rgb(54, 162, 235)",
             backgroundColor: "rgba(54, 162, 235, 0.1)",
             fill: false

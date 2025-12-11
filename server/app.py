@@ -2,11 +2,12 @@ from flask import Flask, request, jsonify, send_from_directory, make_response
 from flask_cors import CORS
 from storage import (
     salvar_leitura, ler_todas_leituras_df,
-    filtrar_por_periodo, ler_todas_leituras
+    filtrar_por_periodo, ler_todas_leituras, resetar_leituras
 )
 from calculations import (
     calcular_estatisticas_base, calcular_media_movel,
-    calcular_cp_cpk, detectar_tendencia, preparar_series_para_front
+    calcular_cp_cpk, detectar_tendencia, preparar_series_para_front,
+    detectar_outliers, calcular_probabilidades
 )
 import os
 import io
@@ -100,15 +101,50 @@ def stats():
 
     base = calcular_estatisticas_base(df)
     media_movel = calcular_media_movel(df, window)
-    cp_info = calcular_cp_cpk(df, spec_lower, spec_upper)
     tendencia = detectar_tendencia(df, window)
+    outliers_info = detectar_outliers(df)
+    probabilidades = calcular_probabilidades(base.get("media"), base.get("sigma"))
+
+    # Ajustar probabilidade de tendência com base no slope
+    if tendencia.get("tendencia") == "subindo":
+        probabilidades["p_tendencia_subindo"] = 0.7
+        probabilidades["p_tendencia_descendo"] = 0.3
+    elif tendencia.get("tendencia") == "descendo":
+        probabilidades["p_tendencia_subindo"] = 0.3
+        probabilidades["p_tendencia_descendo"] = 0.7
+    else:
+        probabilidades["p_tendencia_subindo"] = 0.5
+        probabilidades["p_tendencia_descendo"] = 0.5
+
+    cp_info = calcular_cp_cpk(df, spec_lower, spec_upper, tendencia, outliers_info)
 
     return jsonify({
         "base": base,
         "media_movel": media_movel,
         "cp_cpk": cp_info,
-        "tendencia": tendencia
+        "tendencia": tendencia,
+        "outliers": outliers_info,
+        "probabilidades": probabilidades
     })
+
+
+@app.route("/reset", methods=["POST", "OPTIONS"])
+def reset():
+    # Handle preflight request
+    if request.method == "OPTIONS":
+        response = make_response()
+        response.headers.add("Access-Control-Allow-Origin", "*")
+        response.headers.add("Access-Control-Allow-Headers", "Content-Type")
+        response.headers.add("Access-Control-Allow-Methods", "POST")
+        return response
+
+    try:
+        resetar_leituras()
+        response = jsonify({"status": "OK", "mensagem": "Leituras resetadas"})
+        response.headers.add("Access-Control-Allow-Origin", "*")
+        return response
+    except Exception as e:
+        return jsonify({"erro": str(e)}), 400
 
 @app.route("/plot/control_chart.png", methods=["GET"])
 def plot_control_chart():
